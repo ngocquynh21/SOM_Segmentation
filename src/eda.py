@@ -21,7 +21,7 @@ class EDA:
         print(f"Number of columns: {self.dataset.shape[1]}")
         print(f"Number of numerical columns: {len(self.numerical_cols)}")
         print(f"Number of categorical columns: {len(self.categorical_cols)}")
-
+        print(self.dataset.head())
         print("\nData types:")
         print(self.dataset.dtypes)
 
