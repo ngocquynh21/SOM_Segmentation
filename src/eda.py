@@ -1,3 +1,10 @@
+# 1. Import libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 2. EDA class
 class EDA:
 
     def __init__(self, dataset):
