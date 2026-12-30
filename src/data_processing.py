@@ -58,14 +58,12 @@ class DataPreprocessor:
     }
 
     def __init__(self, dataset: pd.DataFrame, reference_date: str | None = None):
-    # reference_date sẽ là 1 ngày mà người dùng sẽ truyền vào như 1 tham số mốc thời gian để tính đc khoảng  thời gian từ mốc này đến những thông tin khác như ngày mở tài khoản, ngày thực hiện giao dịch 
-    # tham số truyền vào đc kì vọng là str hoặc cùng có thể là | None (giá trị None) còn nếu không truyền gì thì mặc định là None
-        self.raw_df = dataset.copy() # đoạn này cứ copy 1 bản mới giống hệt bản raw
-        self.som_df = dataset.copy() # đoạn này là tạo 1 bản để dành cho SOM nhưng ban đầu cứ copy đã còn sau này sẽ cắt các cột không cần thiết sau
+        self.raw_df = dataset.copy()
+        self.som_df = dataset.copy()
         self.reference_date = (
             pd.to_datetime(reference_date) if reference_date else pd.Timestamp.now().normalize()
-        ) # hiểu là nếu người dùng truyền reference_date vào ví dụ eda = EDA(dataset, reference_date="2026-12-30") thì python sẽ thực hiện self.reference_date = pd.to_datetime("2026-12-30") thành Timestamp('2026-12-30 00:00:00') còn else trường hợp 2 nếu người dùng không truyền gì vào tức là None eda = EDA(dataset) thì sẽ auto để ngày hiện tại pd.Timestamp.now() còn .normalize(): đưa giờ, phút, giây về 00:00:00, giữ nguyên ngày kết quả sẽ là Timestamp('2026-12-30 00:00:00')
-        self.scaler = None #self.scaler = None	Tạo attribute nhưng chưa gán object scaler chuẩn bị cho Scaler phía sau
+        )
+        self.scaler = None
         self.feature_cols: list[str] = []
 
     def fill_missing_occupation(self, fill_value: str = "Unknown") -> "DataPreprocessor":
@@ -74,14 +72,10 @@ class DataPreprocessor:
                 self.som_df["occupation"].fillna(fill_value).astype(str).str.strip()
             )
         return self
-    # hàm này có 1 điều đặc biệt đã từng gặp là phần "unknown" được đưa thành tham số mặc dù là giá trị mặc định thì hoàn toàn có thể không cần đưa vào tham số mà truyền luôn vào thành cố định là 
-    	# if "occupation" in self.som_df.columns:
-        	# self.som_df["occupation"] = ( self.som_df["occupation"].fillna("Unknown")
-    # tuy nhiên khi truyền thành tham số thì người dung có thể thay đổi giá trị (mặc dù giá trị mặc định là Unknow nhưng người dùng hoàn toàn có thể thay đổi) còn nếu không đưa thành tham số mà truyền giá trị cứng vào code thì người dùng không bao giờ thay đổi được nữa, nên khuyến khích cách này
 
     def process_dates(
         self,
-        date_cols: list[str] | None = None, 
+        date_cols: list[str] | None = None,
         extract_features: bool = True,
         drop_raw_dates: bool = True,
     ) -> "DataPreprocessor":
@@ -107,7 +101,6 @@ class DataPreprocessor:
             self.som_df = self.som_df.drop(columns=existing_cols)
 
         return self
-        # bản chất của hàm này là để lấy thông tin thời gian ở trong bảng trừ đi mốc thời gian tham số để tính ra đc khoảng thời gian duration thay vì để thời gian raw (k có í nghĩa) tuy nhiên ở đây ta có 1 list ghi đè cols là bởi vì đôi khi ta chỉ muốn tính duration 1 vài cột thôi chứ k phải tất cả các cột ở bảng raw thì tạo 1 list riêng để truyền vào, nếu list này mà khác NOne thì dùng nó để tính còn nếu mà là NONE thì ta auto dùng định nghĩa list DEFAULT_DATE_COLS chính là các cột liệt kê từ đầu
 
     def encode_categoricals(
         self,
@@ -151,7 +144,7 @@ class DataPreprocessor:
             )
 
         return self
-# tại sao lại phải check có cột hay ko rồi mới làm tưởng phải biết có cột gì rồi chứ. thì câu trả lời là do không phải check do kb có cột nào mà là do ví dụ dataset thay đổi tên cột chẳng hạn thì code để tránh chương trình dừng lại vì lỗi k có tên cột đó 
+
     def drop_unwanted_columns(self, extra_drop_cols: list[str] | None = None) -> "DataPreprocessor":
         cols_to_drop = set(self.DEFAULT_DROP_COLS)
         if extra_drop_cols:
